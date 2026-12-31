@@ -1,0 +1,54 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Initialize and sync Capacitor Android platform
+        run: |
+          npx tsx -e "import fs from 'node:fs'; import config from './capacitor.config.ts'; fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2));"
+          mv capacitor.config.ts capacitor.config.ts.bak
+          trap 'mv capacitor.config.ts.bak capacitor.config.ts 2>/dev/null || true; rm -f capacitor.config.json' EXIT
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          chmod +x android/gradlew
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-online-shop-user-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
