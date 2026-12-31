@@ -73,7 +73,7 @@ export default function App() {
   const [authReason, setAuthReason] = useState<'default' | 'chat'>('default');
   const [authNeedsUsername, setAuthNeedsUsername] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [pendingOpenChatAfterAuth, setPendingOpenChatAfterAuth] = useState(false);
+  const [pendingOpenChatMode, setPendingOpenChatMode] = useState<'inbox' | 'support' | null>(null);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [activeCall, setActiveCall] = useState<CallSession | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -168,33 +168,28 @@ export default function App() {
     }
   }, [currentUser, authOpen]);
 
-  // Keep active thread valid when chat opens
-  useEffect(() => {
-    if (chatOpen && !activeThreadId && threads.length > 0) {
-      setActiveThreadId(threads[0].id);
-    }
-  }, [chatOpen, activeThreadId, threads]);
-
   const handleOpenChatGated = useCallback(
     (openSupport = false) => {
       if (!currentUser || !currentUser.username) {
         setAuthReason('chat');
         setAuthNeedsUsername(Boolean(currentUser && !currentUser.username));
-        setPendingOpenChatAfterAuth(true);
+        setPendingOpenChatMode(openSupport ? 'support' : 'inbox');
         setAuthOpen(true);
         return;
       }
       if (openSupport) {
         const supportThread = firebaseSim.ensureSupportThread(lang);
         if (supportThread) {
+          firebaseSim.markThreadRead(supportThread.id);
           setActiveThreadId(supportThread.id);
         }
-      } else if (!activeThreadId && threads.length > 0) {
-        setActiveThreadId(threads[0].id);
+      } else {
+        // Header Chat icon ALWAYS opens the Chat List / Inbox view first
+        setActiveThreadId(null);
       }
       setChatOpen(true);
     },
-    [currentUser, activeThreadId, threads, lang]
+    [currentUser, lang]
   );
 
   const handleAuthSuccess = (user: UserProfile) => {
@@ -205,10 +200,15 @@ export default function App() {
         : `Welcome back, @${user.username}`,
       'success'
     );
-    if (pendingOpenChatAfterAuth) {
-      setPendingOpenChatAfterAuth(false);
-      const supportThread = firebaseSim.ensureSupportThread(lang);
-      if (supportThread) setActiveThreadId(supportThread.id);
+    if (pendingOpenChatMode) {
+      const targetMode = pendingOpenChatMode;
+      setPendingOpenChatMode(null);
+      if (targetMode === 'support') {
+        const supportThread = firebaseSim.ensureSupportThread(lang);
+        if (supportThread) setActiveThreadId(supportThread.id);
+      } else {
+        setActiveThreadId(null);
+      }
       setChatOpen(true);
     }
   };
@@ -335,7 +335,7 @@ export default function App() {
         currentUser={currentUser}
         onOpenAuth={() => {
           setAuthReason('default');
-          setPendingOpenChatAfterAuth(false);
+          setPendingOpenChatMode(null);
           setAuthOpen(true);
         }}
         onOpenProfile={() => setProfileOpen(true)}
@@ -514,7 +514,7 @@ export default function App() {
         open={authOpen}
         onClose={() => {
           setAuthOpen(false);
-          setPendingOpenChatAfterAuth(false);
+          setPendingOpenChatMode(null);
         }}
         lang={lang}
         reason={authReason}
@@ -531,7 +531,11 @@ export default function App() {
         currentUser={currentUser}
         threads={threads}
         activeThreadId={activeThreadId}
-        onSelectThread={setActiveThreadId}
+        onSelectThread={(threadId) => {
+          firebaseSim.markThreadRead(threadId);
+          setActiveThreadId(threadId);
+        }}
+        onBackToList={() => setActiveThreadId(null)}
         messages={activeMessages}
         allUsers={allUsers}
         onSendMessage={handleSendMessage}

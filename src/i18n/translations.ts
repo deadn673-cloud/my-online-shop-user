@@ -162,6 +162,7 @@ export const TRANSLATIONS: Record<
       groupNamePlaceholder: string;
       selectMembersLabel: string;
       createGroupBtn: string;
+      memberSearchPlaceholder: string;
       noThreads: string;
       noMatches: string;
       startDm: string;
@@ -381,17 +382,19 @@ export const TRANSLATIONS: Record<
       memberSince: 'အဖွဲ့ဝင်ရက်စွဲ',
     },
     chat: {
-      title: 'စကားပြောခန်း',
+      title: 'စကားပြောဆိုမှု စာရင်း',
       supportName: 'Mandalay Atelier Support',
       supportTag: 'ဆိုင်ရှင် အကူအညီ',
-      searchPlaceholder: '@username ဖြင့် သူငယ်ချင်းရှာရန်...',
-      newGroup: 'Group အသစ်',
-      createGroupTitle: 'သီးသန့် Group အသစ်ဖွင့်ရန်',
+      searchPlaceholder: '@username ဖြင့် သူငယ်ချင်းရှာဖွေရန်...',
+      newGroup: '+ Group အသစ်ဖွဲ့ရန်',
+      createGroupTitle: 'သီးသန့် Group အသစ်ဖွဲ့ရန်',
       groupNameLabel: 'Group အမည်',
       groupNamePlaceholder: 'ဥပမာ - ရန်ကုန် ဖက်ရှင်မိတ်ဆွေများ',
       selectMembersLabel: '@username ဖြင့် အဖွဲ့ဝင် ရွေးချယ်ရန်',
       createGroupBtn: 'Group ဖန်တီးမည်',
-      noThreads: 'စကားပြောထားသော မှတ်တမ်း မရှိသေးပါ',
+      memberSearchPlaceholder: 'အဖွဲ့ဝင် @username ရှာရန်...',
+      noThreads:
+        'စကားပြောထားသူ မရှိသေးပါ။ အပေါ်ရှိ Search bar တွင် @username ရိုက်ထည့်၍ သူငယ်ချင်းရှာဖွေပါ',
       noMatches: 'ကိုက်ညီသော @username မတွေ့ပါ',
       startDm: 'စကားစပြောမည်',
       messagePlaceholder: 'စာရိုက်ပါ...',
@@ -609,17 +612,18 @@ export const TRANSLATIONS: Record<
       memberSince: 'Member since',
     },
     chat: {
-      title: 'Messages',
+      title: 'Chats',
       supportName: 'Mandalay Atelier Support',
       supportTag: 'Shop Support',
-      searchPlaceholder: 'Search friends by @username...',
-      newGroup: 'New Group',
+      searchPlaceholder: 'Search by @username...',
+      newGroup: '+ New Group',
       createGroupTitle: 'Create Private Group',
       groupNameLabel: 'Group Name',
       groupNamePlaceholder: 'e.g. Yangon Style Club',
       selectMembersLabel: 'Add members by @username',
       createGroupBtn: 'Create Group',
-      noThreads: 'No conversations yet',
+      memberSearchPlaceholder: 'Filter members by @username...',
+      noThreads: 'No chats yet. Search a @username above to start chatting.',
       noMatches: 'No matching @username found',
       startDm: 'Message',
       messagePlaceholder: 'Write a message...',

@@ -254,9 +254,6 @@ class StoreDataService {
     }
 
     this.state.currentUserId = existing.uid;
-    if (existing.username) {
-      this.ensureStarterUserWorkspace(existing, lang);
-    }
     this.persistAndNotify();
     return { user: existing, needsUsername: !existing.username };
   }
@@ -279,7 +276,6 @@ class StoreDataService {
     }
 
     user.username = check.normalized;
-    this.ensureStarterUserWorkspace(user, lang);
     this.state.orders = this.state.orders.map((o) =>
       o.userId === user.uid ? { ...o, username: user.username } : o
     );
@@ -428,6 +424,14 @@ class StoreDataService {
     this.ensureStarterUserWorkspace(user, lang);
     this.persistAndNotify();
     return this.state.threads.find((t) => t.id === `support_${user.uid}`) ?? null;
+  }
+
+  markThreadRead(threadId: string) {
+    const thread = this.state.threads.find((t) => t.id === threadId);
+    if (thread && thread.unreadCount > 0) {
+      thread.unreadCount = 0;
+      this.persistAndNotify();
+    }
   }
 
   startDirectChatWithUser(targetUser: UserProfile): ChatThread | null {
