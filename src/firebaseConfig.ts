@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
 
 export const firebaseConfig = {
   apiKey: 'AIzaSyAPJ-fR5FJ7XTdWZ4Rn8kdj2otQ-bBMM20',
@@ -15,9 +15,6 @@ export const firebaseConfig = {
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 // Safely initialize Analytics in supported browser environments only
 export let analytics: Analytics | null = null;

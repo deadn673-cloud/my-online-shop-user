@@ -173,6 +173,7 @@ export const TRANSLATIONS: Record<
       wrongPassword: string;
       popupClosed: string;
       popupBlocked: string;
+      missingInitialState: string;
       unauthorizedDomain: string;
       providerDisabled: string;
       tooManyRequests: string;
@@ -374,6 +375,7 @@ export const TRANSLATIONS: Record<
       wrongPassword: 'Email သို့မဟုတ် စကားဝှက် မမှန်ကန်ပါ။',
       popupClosed: 'Google အကောင့်ဝင်ရောက်မှု Popup ကို ပိတ်လိုက်ပါသည်။',
       popupBlocked: 'ဘရောက်ဇာမှ Popup ကို ပိတ်ထားပါသည်။ Popup ခွင့်ပြုပြီး ပြန်လည်ကြိုးစားပါ။',
+      missingInitialState: 'ဤမိုဘိုင်းဘရောက်ဇာ၏ Storage ကန့်သတ်ချက်ကြောင့် Google Popup မအောင်မြင်ပါ။ Chrome / Safari တွင် တိုက်ရိုက်ဖွင့်ပါ (သို့) Email/Password ဖြင့် ဝင်ရောက်ပါ။',
       unauthorizedDomain: 'ဤ Domain ကို Firebase Authentication Authorized domains စာရင်းထဲ ထည့်ရန် လိုအပ်ပါသည်။',
       providerDisabled: 'Firebase Console တွင် ဤ Sign-in method ကို အရင် ဖွင့်ပေးပါ။',
       tooManyRequests: 'အကြိမ်အရေအတွက် များနေပါသည်။ ခေတ္တစောင့်ပြီး ပြန်လည်ကြိုးစားပါ။',
@@ -574,6 +576,7 @@ export const TRANSLATIONS: Record<
       wrongPassword: 'Invalid email or password.',
       popupClosed: 'The Google sign-in popup was closed before completing.',
       popupBlocked: 'Popup was blocked by your browser. Please allow popups and try again.',
+      missingInitialState: 'Your mobile browser blocked session state for the Google popup. Open this page in Chrome or Safari directly, or sign in with Email/Password.',
       unauthorizedDomain: 'Add this domain to Firebase Console -> Authentication -> Authorized domains.',
       providerDisabled: 'Enable this sign-in provider in Firebase Console -> Authentication.',
       tooManyRequests: 'Too many attempts. Please wait a moment and try again.',

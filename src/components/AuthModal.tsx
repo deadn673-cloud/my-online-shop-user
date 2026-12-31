@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, KeyRound, Loader2, Mail, X } from 'lucide-react';
 import {
+  GoogleAuthProvider,
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth';
-import { auth, googleProvider } from '../firebaseConfig';
+import { auth } from '../firebaseConfig';
 import { Language, UserProfile } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import { firebaseSim } from '../services/mockFirebaseService';
@@ -37,6 +39,14 @@ function getFirebaseErrorMessage(
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code?: unknown }).code || '')
       : '';
+  const message =
+    typeof err === 'object' && err !== null && 'message' in err
+      ? String((err as { message?: unknown }).message || '').toLowerCase()
+      : '';
+
+  if (code === 'auth/missing-initial-state' || message.includes('missing initial state')) {
+    return t.errors.missingInitialState;
+  }
 
   switch (code) {
     case 'auth/invalid-email':
@@ -116,7 +126,9 @@ export function AuthModal({
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const credential = await signInWithPopup(auth, googleProvider);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const credential = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
       const { user, needsUsername } = firebaseSim.syncAuthenticatedFirebaseUser(
         credential.user,
         undefined,
@@ -308,7 +320,7 @@ export function AuthModal({
           <div className="mt-4 space-y-4">
             <p className="text-xs text-[#525866] leading-relaxed">{t.auth.subtitle}</p>
 
-            {/* Real Firebase signInWithPopup(auth, googleProvider) */}
+            {/* Real Firebase signInWithPopup(auth, new GoogleAuthProvider()) */}
             <button
               type="button"
               onClick={handleGoogleSignIn}
