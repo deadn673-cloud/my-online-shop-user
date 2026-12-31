@@ -1,0 +1,6 @@
+{
+  "name": "Mandalay Atelier — Shop & Chat",
+  "description": "Bilingual Burmese & English customer e-commerce storefront with dynamic size pricing, digital payment checkout, live order history, and Telegram-style social chat with voice/video calls.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
