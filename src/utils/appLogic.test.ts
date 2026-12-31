@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  BIO_MAX_LENGTH,
   calculateCartItemCount,
   calculateCartSubtotal,
   calculateDeliveryFee,
+  clampBioText,
   filterProducts,
   formatCallDuration,
   formatMMK,
@@ -128,4 +130,14 @@ test('call duration formatter formats MM:SS cleanly', () => {
   assert.equal(formatCallDuration(0), '00:00');
   assert.equal(formatCallDuration(65), '01:05');
   assert.equal(formatCallDuration(3605), '60:05');
+});
+
+test('profile bio clamps to 150 characters and allows keeping own username', () => {
+  const longBio = 'a'.repeat(220);
+  assert.equal(clampBioText(longBio).length, BIO_MAX_LENGTH);
+  assert.equal(clampBioText('Hello Mandalay'), 'Hello Mandalay');
+
+  const existing = ['su_myat', 'aung_kyaw'];
+  assert.equal(validateUsername('su_myat', existing, 'su_myat').valid, true);
+  assert.equal(validateUsername('aung_kyaw', existing, 'su_myat').errorKey, 'usernameTaken');
 });

@@ -11,6 +11,7 @@ export const TRANSLATIONS: Record<
       chat: string;
       cart: string;
       account: string;
+      profile: string;
       login: string;
       logout: string;
     };
@@ -124,6 +125,32 @@ export const TRANSLATIONS: Record<
       backBtn: string;
       backToLoginBtn: string;
     };
+    profile: {
+      title: string;
+      subtitle: string;
+      photoLabel: string;
+      changePhoto: string;
+      useGooglePhoto: string;
+      removePhoto: string;
+      photoHint: string;
+      fullNameLabel: string;
+      fullNamePlaceholder: string;
+      usernameLabel: string;
+      usernamePlaceholder: string;
+      usernameAvailable: string;
+      bioLabel: string;
+      bioPlaceholder: string;
+      phoneLabel: string;
+      phonePlaceholder: string;
+      addressLabel: string;
+      addressPlaceholder: string;
+      checkoutAutoFillHint: string;
+      saveBtn: string;
+      savedToast: string;
+      cancelBtn: string;
+      photoErrorInvalid: string;
+      memberSince: string;
+    };
     chat: {
       title: string;
       supportName: string;
@@ -211,8 +238,9 @@ export const TRANSLATIONS: Record<
       chat: 'စကားပြောခန်း',
       cart: 'စျေးခြင်းတောင်း',
       account: 'အကောင့်',
+      profile: 'ကျွန်ုပ်၏ ပရိုဖိုင်',
       login: 'အကောင့်ဝင်ရန်',
-      logout: 'ထွက်ရန်',
+      logout: 'အကောင့်မှ ထွက်မည်',
     },
     hero: {
       kicker: '၂၀၂၆ စုစည်းမှု အသစ်',
@@ -326,6 +354,32 @@ export const TRANSLATIONS: Record<
       backBtn: 'နောက်သို့',
       backToLoginBtn: 'အကောင့်ဝင်ခြင်းသို့ ပြန်သွားမည်',
     },
+    profile: {
+      title: 'ကျွန်ုပ်၏ ပရိုဖိုင်',
+      subtitle: 'ပရိုဖိုင်ပုံ၊ အမည်၊ @username နှင့် ပို့ဆောင်ရေး အချက်အလက်များကို ပြင်ဆင်သိမ်းဆည်းနိုင်ပါသည်။',
+      photoLabel: 'ပရိုဖိုင်ပုံ',
+      changePhoto: 'ပရိုဖိုင်ပုံ ပြောင်းလဲရန်',
+      useGooglePhoto: 'Google ပုံ ပြန်သုံးရန်',
+      removePhoto: 'ပုံဖယ်ရှားရန်',
+      photoHint: 'JPG, PNG သို့မဟုတ် WebP ပုံရွေးချယ်ပါ (အလိုအလျောက် အရွယ်အစားညှိပေးပါမည်)',
+      fullNameLabel: 'အမည်အပြည့်အစုံ',
+      fullNamePlaceholder: 'သင်၏ အမည်အပြည့်အစုံ',
+      usernameLabel: 'ထူးခြားသော @username',
+      usernamePlaceholder: 'my_username',
+      usernameAvailable: 'ဤ @username ကို အသုံးပြုနိုင်ပါသည်',
+      bioLabel: 'ကိုယ်ရေးအကျဉ်း (Bio)',
+      bioPlaceholder: 'မိမိအကြောင်း အနည်းငယ် ရေးသားနိုင်ပါသည်...',
+      phoneLabel: 'ဖုန်းနံပါတ်',
+      phonePlaceholder: '+959 ...',
+      addressLabel: 'ပုံမှန်ပို့ဆောင်ရမည့် လိပ်စာ',
+      addressPlaceholder: 'မြို့နယ်၊ ရပ်ကွက်၊ လမ်းနှင့် အိမ်နံပါတ်',
+      checkoutAutoFillHint: 'စျေးဝယ်ခြင်းတောင်းမှ အော်ဒါတင်ရာတွင် ဤဖုန်းနှင့် လိပ်စာကို အလိုအလျောက် ဖြည့်ပေးပါမည်။',
+      saveBtn: 'အချက်အလက်များ သိမ်းဆည်းမည်',
+      savedToast: 'ပရိုဖိုင် အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ။',
+      cancelBtn: 'ပယ်ဖျက်မည်',
+      photoErrorInvalid: 'မှန်ကန်သော ပုံဖိုင် (Image) ရွေးချယ်ပေးပါ။',
+      memberSince: 'အဖွဲ့ဝင်ရက်စွဲ',
+    },
     chat: {
       title: 'စကားပြောခန်း',
       supportName: 'Mandalay Atelier Support',
@@ -412,8 +466,9 @@ export const TRANSLATIONS: Record<
       chat: 'Chat',
       cart: 'Cart',
       account: 'Account',
+      profile: 'My Profile',
       login: 'Sign In',
-      logout: 'Sign Out',
+      logout: 'Logout',
     },
     hero: {
       kicker: '2026 Collection',
@@ -526,6 +581,32 @@ export const TRANSLATIONS: Record<
       claimUsernameBtn: 'Save & Continue',
       backBtn: 'Back',
       backToLoginBtn: 'Back to Sign In',
+    },
+    profile: {
+      title: 'My Profile',
+      subtitle: 'Update your photo, name, unique @username, bio, and default delivery details.',
+      photoLabel: 'Profile Picture',
+      changePhoto: 'Upload Photo',
+      useGooglePhoto: 'Use Google Photo',
+      removePhoto: 'Remove',
+      photoHint: 'Choose a JPG, PNG, or WebP image (auto-cropped and compressed for fast saving).',
+      fullNameLabel: 'Full Name',
+      fullNamePlaceholder: 'Your full name',
+      usernameLabel: 'Unique @username',
+      usernamePlaceholder: 'my_username',
+      usernameAvailable: 'Available',
+      bioLabel: 'Bio',
+      bioPlaceholder: 'Write a short bio about yourself...',
+      phoneLabel: 'Phone Number',
+      phonePlaceholder: '+959 ...',
+      addressLabel: 'Default Delivery Address',
+      addressPlaceholder: 'Township, street, and house number',
+      checkoutAutoFillHint: 'Auto-filled automatically when checking out from your Shopping Cart.',
+      saveBtn: 'Save Profile',
+      savedToast: 'Profile saved successfully.',
+      cancelBtn: 'Cancel',
+      photoErrorInvalid: 'Please select a valid image file.',
+      memberSince: 'Member since',
     },
     chat: {
       title: 'Messages',

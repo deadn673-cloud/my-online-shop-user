@@ -63,6 +63,11 @@ export function CartCheckoutDrawer({
   const t = TRANSLATIONS[lang];
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const digitalSectionRef = useRef<HTMLDivElement | null>(null);
+  const lastProfileRef = useRef<{ displayName: string; phone: string; address: string }>({
+    displayName: '',
+    phone: '',
+    address: '',
+  });
 
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -79,12 +84,33 @@ export function CartCheckoutDrawer({
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
 
   useEffect(() => {
+    if (!currentUser) return;
+    const nextName = currentUser.displayName || '';
+    const nextPhone = currentUser.phone || '';
+    const nextAddress = currentUser.defaultAddress || '';
+    const prev = lastProfileRef.current;
+
+    if (nextName !== prev.displayName) {
+      setCustomerName((curr) => (!curr || curr === prev.displayName ? nextName : curr));
+    }
+    if (nextPhone !== prev.phone) {
+      setPhone((curr) => (!curr || curr === prev.phone ? nextPhone : curr));
+    }
+    if (nextAddress !== prev.address) {
+      setAddress((curr) => (!curr || curr === prev.address ? nextAddress : curr));
+    }
+
+    lastProfileRef.current = { displayName: nextName, phone: nextPhone, address: nextAddress };
+  }, [currentUser?.displayName, currentUser?.phone, currentUser?.defaultAddress]);
+
+  useEffect(() => {
     if (open) {
       setCompletedOrder(null);
       setErrors({});
       if (currentUser) {
-        setCustomerName((prev) => prev || currentUser.displayName);
+        setCustomerName((prev) => prev || currentUser.displayName || '');
         setPhone((prev) => prev || currentUser.phone || '');
+        setAddress((prev) => prev || currentUser.defaultAddress || '');
       }
     }
   }, [open, currentUser]);

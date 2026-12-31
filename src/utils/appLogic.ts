@@ -251,3 +251,9 @@ export function formatCallDuration(totalSeconds: number): string {
   const secs = safe % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
+
+export const BIO_MAX_LENGTH = 150;
+
+export function clampBioText(raw: string): string {
+  return raw.slice(0, BIO_MAX_LENGTH);
+}

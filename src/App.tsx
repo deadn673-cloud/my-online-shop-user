@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
-import { onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  signOut as firebaseSignOut,
+  updateProfile,
+} from 'firebase/auth';
 import { auth } from './firebaseConfig';
 import {
   CallSession,
@@ -30,6 +34,7 @@ import { OrdersModal } from './components/OrdersModal';
 import { AuthModal } from './components/AuthModal';
 import { ChatModal } from './components/ChatModal';
 import { CallModal } from './components/CallModal';
+import { ProfileModal } from './components/ProfileModal';
 import { ToastContainer } from './components/ToastContainer';
 
 const CART_STORAGE_KEY = 'mandalay_atelier_cart_v1';
@@ -63,6 +68,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authReason, setAuthReason] = useState<'default' | 'chat'>('default');
   const [authNeedsUsername, setAuthNeedsUsername] = useState(false);
@@ -212,6 +218,7 @@ export default function App() {
       await firebaseSignOut(auth);
       firebaseSim.clearAuthenticatedUser();
       setChatOpen(false);
+      setProfileOpen(false);
       setActiveThreadId(null);
       addToast(lang === 'mm' ? 'အကောင့်မှ ထွက်ပြီးပါပြီ။' : 'Signed out successfully.', 'info');
     } catch {
@@ -222,6 +229,28 @@ export default function App() {
         'error'
       );
     }
+  };
+
+  const handleSaveProfile = (updates: {
+    displayName: string;
+    username: string;
+    bio: string;
+    phone: string;
+    defaultAddress: string;
+    photoUrl?: string;
+  }) => {
+    const result = firebaseSim.updateUserProfile(updates);
+    if (!result.ok) {
+      return result;
+    }
+    // Keep Firebase Auth displayName synced in the background when signed in
+    if (auth.currentUser && updates.displayName.trim()) {
+      updateProfile(auth.currentUser, { displayName: updates.displayName.trim() }).catch(() => {
+        // Non-fatal background sync
+      });
+    }
+    addToast(t.profile.savedToast, 'success');
+    return result;
   };
 
   const handleAddToCart = (product: Product, size: SizeKey, qty: number, openCart = false) => {
@@ -309,6 +338,7 @@ export default function App() {
           setPendingOpenChatAfterAuth(false);
           setAuthOpen(true);
         }}
+        onOpenProfile={() => setProfileOpen(true)}
         onSignOut={handleSignOut}
         ordersCount={orders.length}
       />
@@ -467,6 +497,16 @@ export default function App() {
           setAuthReason('default');
           setAuthOpen(true);
         }}
+      />
+
+      {/* User Profile Modal */}
+      <ProfileModal
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        lang={lang}
+        currentUser={currentUser}
+        existingUsernames={firebaseSim.getAllUsernames()}
+        onSave={handleSaveProfile}
       />
 
       {/* Auth & Unique @username Modal */}

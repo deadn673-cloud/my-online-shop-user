@@ -13,6 +13,7 @@ import {
 import { CallSession, ChatMessage, ChatThread, Language, UserProfile } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import { searchUsersByUsername } from '../utils/appLogic';
+import { UserAvatar } from './UserAvatar';
 
 interface ChatModalProps {
   open: boolean;
@@ -148,11 +149,23 @@ export function ChatModal({
           } h-full`}
         >
           <div className="px-4 py-3.5 bg-white border-b border-[#E4E7EC] flex items-center justify-between gap-2">
-            <div>
-              <h2 id="chat-modal-title" className="text-base font-bold text-[#111827]">
-                {t.chat.title}
-              </h2>
-              <p className="text-xs text-[#0F5C4D] font-medium">@{currentUser.username}</p>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <UserAvatar
+                photoUrl={currentUser.photoUrl}
+                initials={currentUser.initials}
+                color={currentUser.photoColor}
+                name={currentUser.displayName}
+                sizeClass="w-9 h-9"
+                textClass="text-xs"
+              />
+              <div className="min-w-0">
+                <h2 id="chat-modal-title" className="text-sm font-bold text-[#111827] truncate">
+                  {t.chat.title}
+                </h2>
+                <p className="text-xs text-[#0F5C4D] font-medium truncate">
+                  {currentUser.displayName} · @{currentUser.username}
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-1.5">
               <button
@@ -217,12 +230,14 @@ export function ChatModal({
                       className="w-full p-2.5 rounded-xl hover:bg-white flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className="w-10 h-10 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: u.photoColor }}
-                        >
-                          {u.initials}
-                        </span>
+                        <UserAvatar
+                          photoUrl={u.photoUrl}
+                          initials={u.initials}
+                          color={u.photoColor}
+                          name={u.displayName}
+                          sizeClass="w-10 h-10"
+                          textClass="text-xs"
+                        />
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#111827] truncate">
                             {u.displayName}

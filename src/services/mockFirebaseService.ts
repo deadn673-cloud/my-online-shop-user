@@ -19,6 +19,7 @@ import {
 } from '../types';
 import {
   calculateDeliveryFee,
+  clampBioText,
   getInitials,
   normalizeUsername,
   validateUsername,
@@ -209,13 +210,28 @@ class StoreDataService {
       fbUser.displayName?.trim() ||
       fbUser.email?.split('@')[0] ||
       'Customer';
+    const googlePhoto = fbUser.photoURL ?? undefined;
 
     let existing = this.state.users.find((u) => u.uid === fbUser.uid);
     if (existing) {
-      existing.displayName = resolvedName;
+      if (googlePhoto) {
+        const hadGoogleOrNone =
+          !existing.photoUrl || existing.photoUrl === existing.googlePhotoUrl;
+        existing.googlePhotoUrl = googlePhoto;
+        if (hadGoogleOrNone) {
+          existing.photoUrl = googlePhoto;
+        }
+      }
+      if (overrideDisplayName?.trim()) {
+        existing.displayName = overrideDisplayName.trim();
+      } else if (!existing.profileCustomized && !existing.displayName) {
+        existing.displayName = resolvedName;
+      }
       existing.email = fbUser.email ?? existing.email;
-      existing.phone = fbUser.phoneNumber ?? existing.phone;
-      existing.initials = getInitials(resolvedName);
+      if (!existing.phone && fbUser.phoneNumber) {
+        existing.phone = fbUser.phoneNumber;
+      }
+      existing.initials = getInitials(existing.displayName || resolvedName);
       existing.provider = provider;
       existing.online = true;
     } else {
@@ -226,6 +242,8 @@ class StoreDataService {
         username: '',
         email: fbUser.email ?? undefined,
         phone: fbUser.phoneNumber ?? undefined,
+        photoUrl: googlePhoto,
+        googlePhotoUrl: googlePhoto,
         photoColor: color,
         initials: getInitials(resolvedName),
         provider,
@@ -267,6 +285,60 @@ class StoreDataService {
     );
     this.persistAndNotify();
     return { ok: true, user };
+  }
+
+  updateUserProfile(updates: {
+    displayName: string;
+    username: string;
+    bio: string;
+    phone: string;
+    defaultAddress: string;
+    photoUrl?: string;
+  }): {
+    ok: boolean;
+    errorKey?: 'requiredName' | 'usernameInvalid' | 'usernameTaken' | 'invalidPhone';
+    user?: UserProfile;
+  } {
+    const user = this.getCurrentUser();
+    if (!user) return { ok: false, errorKey: 'requiredName' };
+
+    const cleanName = updates.displayName.trim();
+    if (!cleanName) {
+      return { ok: false, errorKey: 'requiredName' };
+    }
+
+    const check = validateUsername(updates.username, this.getAllUsernames(), user.username);
+    if (!check.valid) {
+      return { ok: false, errorKey: check.errorKey };
+    }
+
+    const cleanPhone = updates.phone.trim();
+    const cleanAddress = updates.defaultAddress.trim();
+    const cleanBio = clampBioText(updates.bio.trim());
+
+    user.displayName = cleanName;
+    user.username = check.normalized;
+    user.initials = getInitials(cleanName);
+    user.bio = cleanBio;
+    user.phone = cleanPhone || undefined;
+    user.defaultAddress = cleanAddress || undefined;
+    user.photoUrl = updates.photoUrl || undefined;
+    user.profileCustomized = true;
+
+    // Keep orders and chat sender metadata synced with updated @username and name
+    this.state.orders = this.state.orders.map((o) =>
+      o.userId === user.uid ? { ...o, username: user.username } : o
+    );
+    Object.keys(this.state.messages).forEach((tid) => {
+      this.state.messages[tid] = this.state.messages[tid].map((m) =>
+        m.senderId === user.uid
+          ? { ...m, senderName: user.displayName, senderUsername: user.username }
+          : m
+      );
+    });
+
+    this.persistAndNotify();
+    return { ok: true, user: { ...user } };
   }
 
   placeOrder(params: {

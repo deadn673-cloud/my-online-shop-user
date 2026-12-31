@@ -103,10 +103,14 @@ export interface UserProfile {
   username: string; // lowercase unique without '@'
   email?: string;
   phone?: string;
+  defaultAddress?: string;
+  photoUrl?: string;
+  googlePhotoUrl?: string;
   photoColor: string;
   initials: string;
   provider: AuthProviderType;
   bio?: string;
+  profileCustomized?: boolean;
   isShopAdmin?: boolean;
   online?: boolean;
   createdAt: string;

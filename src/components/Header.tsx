@@ -1,15 +1,18 @@
+import { useEffect, useRef, useState } from 'react';
 import {
+  ChevronDown,
+  Globe,
+  LogOut,
   MessageCircle,
   Package,
   Search,
   ShoppingBag,
   User,
-  LogOut,
-  Globe,
   X,
 } from 'lucide-react';
 import { Language, ProductCategory, UserProfile } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
+import { UserAvatar } from './UserAvatar';
 
 interface HeaderProps {
   shopName: string;
@@ -25,6 +28,7 @@ interface HeaderProps {
   onOpenChat: () => void;
   currentUser: UserProfile | null;
   onOpenAuth: () => void;
+  onOpenProfile: () => void;
   onSignOut: () => void;
   ordersCount: number;
 }
@@ -45,10 +49,37 @@ export function Header({
   onOpenChat,
   currentUser,
   onOpenAuth,
+  onOpenProfile,
   onSignOut,
   ordersCount,
 }: HeaderProps) {
   const t = TRANSLATIONS[lang];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setMenuOpen(false);
+    }
+  }, [currentUser]);
 
   return (
     <>
@@ -104,30 +135,111 @@ export function Header({
             </button>
 
             {currentUser ? (
-              <div className="hidden sm:flex items-center gap-1.5">
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F6F7F9] text-xs font-medium text-[#111827] max-w-[140px]"
-                  title={currentUser.username ? `@${currentUser.username}` : currentUser.displayName}
-                >
-                  <span
-                    className="w-5 h-5 rounded-full text-[10px] font-bold text-white flex items-center justify-center shrink-0"
-                    style={{ backgroundColor: currentUser.photoColor }}
-                  >
-                    {currentUser.initials}
-                  </span>
-                  <span className="truncate">
-                    {currentUser.username ? `@${currentUser.username}` : currentUser.displayName}
-                  </span>
-                </span>
+              <div className="relative" ref={menuRef}>
                 <button
                   type="button"
-                  onClick={onSignOut}
-                  aria-label={t.nav.logout}
-                  title={t.nav.logout}
-                  className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[#F6F7F9] text-[#525866] hover:text-[#111827] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  aria-label={`${currentUser.displayName} ${t.nav.account}`}
+                  data-testid="profile-menu-trigger"
+                  className="min-h-[38px] min-w-[38px] p-1 sm:pl-1 sm:pr-2.5 rounded-full border border-[#E4E7EC] hover:border-[#0F5C4D]/50 bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center sm:justify-start gap-2 transition-colors cursor-pointer max-w-[180px]"
                 >
-                  <LogOut className="w-4 h-4" aria-hidden="true" />
+                  <UserAvatar
+                    photoUrl={currentUser.photoUrl}
+                    initials={currentUser.initials}
+                    color={currentUser.photoColor}
+                    name={currentUser.displayName}
+                    sizeClass="w-7 h-7"
+                    textClass="text-[11px]"
+                  />
+                  <span className="hidden sm:inline text-xs font-semibold text-[#111827] truncate max-w-[104px]">
+                    {currentUser.displayName}
+                  </span>
+                  <ChevronDown
+                    className={`hidden sm:inline w-3.5 h-3.5 text-[#525866] transition-transform shrink-0 ${
+                      menuOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
+
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    aria-label={t.nav.account}
+                    className="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-[#E4E7EC] shadow-xl shadow-black/10 overflow-hidden z-50 animate-fade-in"
+                  >
+                    <div className="px-4 py-3 border-b border-[#F0F1F4] flex items-center gap-3">
+                      <UserAvatar
+                        photoUrl={currentUser.photoUrl}
+                        initials={currentUser.initials}
+                        color={currentUser.photoColor}
+                        name={currentUser.displayName}
+                        sizeClass="w-10 h-10"
+                        textClass="text-xs"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-[#111827] truncate">
+                          {currentUser.displayName}
+                        </p>
+                        <p className="text-xs text-[#0F5C4D] font-medium truncate">
+                          {currentUser.username ? `@${currentUser.username}` : currentUser.email}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="p-1.5">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onOpenProfile();
+                        }}
+                        className="w-full min-h-[40px] px-3 rounded-xl hover:bg-[#F6F7F9] text-left text-sm font-medium text-[#111827] flex items-center gap-2.5 transition-colors cursor-pointer"
+                      >
+                        <User className="w-4 h-4 text-[#0F5C4D] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{t.nav.profile}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onOpenOrders();
+                        }}
+                        className="w-full min-h-[40px] px-3 rounded-xl hover:bg-[#F6F7F9] text-left text-sm font-medium text-[#111827] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Package className="w-4 h-4 text-[#0F5C4D] shrink-0" aria-hidden="true" />
+                          <span className="truncate">{t.nav.orders}</span>
+                        </span>
+                        {ordersCount > 0 && (
+                          <span className="tabular-nums text-xs font-semibold text-[#0F5C4D] shrink-0">
+                            {ordersCount}
+                          </span>
+                        )}
+                      </button>
+
+                      <div className="my-1 border-t border-[#F0F1F4]" />
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          onSignOut();
+                        }}
+                        className="w-full min-h-[40px] px-3 rounded-xl hover:bg-[#FEF2F2] text-left text-sm font-medium text-[#B91C1C] flex items-center gap-2.5 transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{t.nav.logout}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <button
@@ -249,12 +361,23 @@ export function Header({
 
           <button
             type="button"
-            onClick={currentUser ? onSignOut : onOpenAuth}
+            onClick={currentUser ? onOpenProfile : onOpenAuth}
             className="min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[#525866] cursor-pointer"
           >
-            <User className="w-5 h-5" aria-hidden="true" />
+            {currentUser ? (
+              <UserAvatar
+                photoUrl={currentUser.photoUrl}
+                initials={currentUser.initials}
+                color={currentUser.photoColor}
+                name={currentUser.displayName}
+                sizeClass="w-5 h-5"
+                textClass="text-[9px]"
+              />
+            ) : (
+              <User className="w-5 h-5" aria-hidden="true" />
+            )}
             <span className="text-[10px] font-medium leading-none truncate max-w-[78px]">
-              {currentUser ? t.nav.logout : t.nav.login}
+              {currentUser ? (lang === 'mm' ? 'ပရိုဖိုင်' : 'Profile') : t.nav.login}
             </span>
           </button>
         </div>
